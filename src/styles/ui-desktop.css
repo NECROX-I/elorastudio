@@ -1,0 +1,24 @@
+/* DESKTOP UI (960px and up): fixed side rail and a wider page area. */
+html[data-ui="desktop"] { --bar: 0px; --rail: 17rem; --pad: 3rem; --max: 76rem; }
+html[data-ui="desktop"] .page { margin-left: var(--rail); padding: 2.5rem 0 4rem; }
+html[data-ui="desktop"] .page--home { padding-top: 0; }
+html[data-ui="desktop"] .page--viewer { margin-left: 0; padding: 0; }
+html[data-ui="desktop"] .toasts { left: var(--rail); }
+
+.dr { position: fixed; inset: 0 auto 0 0; z-index: 60; display: flex; flex-direction: column; width: var(--rail); padding: 2rem 1.5rem 1.5rem; border-right: 1px solid var(--line); background: var(--basalt); view-transition-name: dr; }
+.dr__brand { display: flex; align-items: center; gap: 0.8rem; }
+.dr__brand img { width: 2.6rem; height: auto; }
+.dr__brand b { display: block; font-family: var(--serif); font-size: 1.3rem; letter-spacing: 0.2em; color: var(--lamp); }
+.dr__brand small { display: block; margin-top: 0.15rem; color: var(--mu); font-size: 0.8rem; }
+.dr__links { display: grid; gap: 0.25rem; margin-top: 3rem; }
+.dr__links a { display: flex; align-items: baseline; gap: 0.9rem; padding: 0.7rem 0.8rem; border-radius: 14px; color: var(--mu); font: 600 1.35rem/1.1 var(--serif); letter-spacing: -0.02em; transition: color 0.15s, background 0.15s, padding 0.2s var(--ease); }
+.dr__links a i { color: var(--gold); font: 600 0.72rem var(--sans); letter-spacing: 0.08em; }
+.dr__links a:hover { padding-left: 1.1rem; color: var(--hl); }
+.dr__links a[aria-current="page"] { background: var(--niche); color: var(--hl); }
+.dr__foot { display: grid; gap: 0.7rem; margin-top: auto; }
+.dr__foot .btn { width: 100%; }
+.dr__foot a:not(.btn) { display: flex; align-items: center; gap: 0.6rem; color: var(--mu); font-size: 0.88rem; overflow-wrap: anywhere; }
+.dr__foot a:not(.btn):hover { color: var(--lamp); }
+.dr__status { display: flex; align-items: center; gap: 0.6rem; color: var(--mu); font-size: 0.85rem; }
+
+

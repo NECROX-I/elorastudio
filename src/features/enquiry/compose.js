@@ -10,3 +10,7 @@ export function composeBrief(d) {
   if (d.email?.trim()) lines.push("", `Email: ${d.email.trim()}`);
   return lines.join("\n");
 }
+
+// The same brief as an email, for the "open your email app" fallback. It needs no server, so it always works.
+export const mailLink = (d) =>
+  `mailto:${SITE.email}?subject=${encodeURIComponent("Project enquiry from the website")}&body=${encodeURIComponent(composeBrief(d))}`;

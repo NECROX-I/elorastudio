@@ -4,7 +4,7 @@ import { BUDGETS, FORM_ENDPOINT, SITE, TIMELINES, waLink } from "../../config/si
 import { SERVICES } from "../../data/services";
 import { SOLUTIONS } from "../../data/solutions";
 import { tap } from "../../lib/share";
-import { composeBrief } from "./compose";
+import { composeBrief, mailLink } from "./compose";
 import { NOT_SURE } from "./store";
 
 // The project brief in three short steps: what you need, timing and budget, where to reply.
@@ -159,7 +159,7 @@ export default function EnquiryFlow({ topic = null, variant = "page", onClose })
       setDone(true);
     } catch (err) {
       console.error(err);
-      setStatus({ type: "err", msg: `Couldn't send. Use WhatsApp below, or email ${SITE.email}.` });
+      setStatus({ type: "err", msg: "We couldn't send that just now. Your brief is kept: use WhatsApp or your email app below." });
     } finally {
       clearTimeout(t);
       setBusy(false);
@@ -174,6 +174,7 @@ export default function EnquiryFlow({ topic = null, variant = "page", onClose })
   }
 
   const wa = waLink(composeBrief(data));
+  const mail = mailLink(data);
 
   if (done) {
     return (
@@ -328,9 +329,14 @@ export default function EnquiryFlow({ topic = null, variant = "page", onClose })
       </div>
 
       {step === 2 && (
-        <a className="flow__wa" href={wa} target="_blank" rel="noopener noreferrer">
-          <Icon name="whatsapp" size={18} /> Send it on WhatsApp instead
-        </a>
+        <div className="flow__alt">
+          <a className="flow__wa" href={wa} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={18} /> Send it on WhatsApp instead
+          </a>
+          <a className="flow__wa" href={mail}>
+            <Icon name="mail" size={18} /> Or open your email app
+          </a>
+        </div>
       )}
     </form>
   );

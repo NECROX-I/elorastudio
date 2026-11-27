@@ -9,6 +9,9 @@ import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/components.css";
 import "./styles/pages.css";
+import "./styles/ui-base.css";
+import "./styles/ui-mobile.css";
+import "./styles/ui-desktop.css";
 
 document.documentElement.classList.add("js");
 setRouteLoader(preloadRoute);

@@ -1,0 +1,30 @@
+/* Redesign layer shared by both UIs: type, shape, surfaces. Loaded after the old styles, so it lists only what changed.
+   Brand colours (gold, lamp, violet) are unchanged so the logo still sits right; change them in tokens.css. */
+:root {
+  --cave: #0e0d0b; --basalt: #161410; --niche: #1d1a15; --niche-2: #28241c; --stone: #f1e9d8; --ink: #17130d;
+  --fg: #ece4d3; --mu: #b9b09d; --hl: #fffaf0;
+  --serif: "Bricolage Grotesque", "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 22px; --r-sm: 16px;
+}
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.025em; line-height: 1.04; }
+.btn { border-radius: 999px; }
+.brand, .foot__name { font-weight: 700; }
+
+/* Homepage: a plain headline with a start-here guide beside it, then the sections in the order a visitor needs them. */
+.hm { display: grid; gap: 2rem; max-width: calc(var(--max) + var(--pad) * 2); margin-inline: auto; padding: calc(var(--bar) + var(--safe-t) + 1.25rem) var(--pad) 0; }
+.hm__copy { display: grid; gap: 1.1rem; align-content: start; justify-items: start; }
+.hm h1 { font-size: clamp(2.2rem, 9vw, 3.2rem); line-height: 1.05; }
+.hm__cta { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.hm__start { padding: 1.3rem; border-radius: var(--r); background: var(--niche); border: 1px solid var(--line); }
+.hm__start h2 { margin-bottom: 1.2rem; font-size: 1.3rem; }
+.hm__duo { display: grid; gap: 2.9rem; }
+@media (min-width: 960px) {
+  .hm { grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: 4rem; min-height: 78dvh; padding-top: 4rem; }
+  .hm h1 { font-size: clamp(2.8rem, 4.6vw, 4.4rem); }
+  .hm .lead { max-width: 34rem; font-size: 1.25rem; }
+  .hm__duo { grid-template-columns: 1fr 1fr; gap: 4rem; }
+}
+.hm__pts { display: grid; gap: 0.5rem; margin-top: 0.3rem; }
+.hm__pts li { display: flex; align-items: flex-start; gap: 0.6rem; color: var(--fg); font-size: 0.95rem; line-height: 1.4; }
+.hm__pts svg { flex: none; margin-top: 0.1rem; color: var(--gold); }
+.hm__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }

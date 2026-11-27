@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { applyUpdate, onUpdate } from "./app/pwa";
 import { resolve } from "./app/routes";
 import { useLocation } from "./app/router";
@@ -9,16 +9,24 @@ import Skeleton from "./components/Skeleton";
 import TabBar from "./components/TabBar";
 import { ToastProvider, useToast } from "./components/Toast";
 import EnquirySheet from "./features/enquiry/EnquirySheet";
+import DesktopRail from "./ui/DesktopRail";
+import useDevice from "./ui/useDevice";
 
-// The app shell: a bar at the top, a bar at the bottom, the current page in between, and the "Start a project" sheet
-// above everything. Pages come from src/app/routes.jsx.
+// Two UIs, one app. Below 960px: top bar + floating dock (phone UI). From 960px: a fixed side rail (desktop UI).
+// Pages, data, router, the enquiry sheet and the offline app are shared; src/styles/ui-*.css style each UI through
+// the data-ui attribute set on <html>.
 function Shell() {
   const { path } = useLocation();
   const route = useMemo(() => resolve(path), [path]);
   const { Page } = route;
+  const ui = useDevice();
   const main = useRef(null);
   const first = useRef(true);
   const toast = useToast();
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.ui = ui;
+  }, [ui]);
 
   // A new version of the site is ready: offer a Refresh button rather than swapping the page under the visitor.
   useEffect(() => onUpdate(() => toast("A new version is ready", { label: "Refresh", action: applyUpdate })), [toast]);
@@ -32,12 +40,13 @@ function Shell() {
     main.current?.focus({ preventScroll: true });
   }, [path]);
 
+  const bars = !route.immersive;
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      {!route.immersive && <AppBar route={route} />}
+      {bars && (ui === "desktop" ? <DesktopRail route={route} /> : <AppBar route={route} />)}
       <main id="main" ref={main} tabIndex={-1} key={path} className={`page page--${route.name}`}>
         <ErrorBoundary>
           <Suspense fallback={<Skeleton />}>
@@ -46,7 +55,7 @@ function Shell() {
         </ErrorBoundary>
         {route.footer && <Footer />}
       </main>
-      {!route.immersive && <TabBar route={route} />}
+      {bars && ui === "mobile" && <TabBar route={route} />}
       <EnquirySheet />
     </>
   );

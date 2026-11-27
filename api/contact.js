@@ -4,8 +4,19 @@ const esc = (s = "") =>
 // Always a string, never throws, even if someone posts numbers, arrays or nothing.
 const str = (v) => (typeof v === "string" ? v : "");
 const oneLine = (v) => v.replace(/[\r\n]+/g, " ").trim();
+// Values pasted into Vercel often carry a space or a newline, which breaks the key. Trim them.
+const env = (k) => (process.env[k] || "").trim();
+
+// Why Resend refuses a message. Printed in the Vercel logs (never sent to the visitor) so the cause is obvious.
+const HINTS = {
+  401: "The API key is wrong or was deleted. Create a new one in Resend and update RESEND_API_KEY.",
+  403: "Resend's test sender (onboarding@resend.dev) only delivers to the email you signed up to Resend with. Make CONTACT_TO that address, or verify your own domain and set CONTACT_FROM.",
+  422: "Resend rejected the From or To address. Check CONTACT_FROM and CONTACT_TO.",
+};
 
 export default async function handler(req, res) {
+  // Open /api/contact in a browser to check the setup. It says whether the key is present, nothing else.
+  if (req.method === "GET") return res.status(200).json({ mail: env("RESEND_API_KEY") ? "configured" : "missing RESEND_API_KEY" });
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
@@ -22,15 +33,15 @@ export default async function handler(req, res) {
   // Honeypot: pretend success so bots don't retry
   if (str(body._gotcha)) return res.status(200).json({ ok: true });
 
-  if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email) || !message.trim()) return res.status(400).json({ error: "Invalid input" });
-  if (phone && !/^[+\d][\d\s().-]{5,28}$/.test(phone)) return res.status(400).json({ error: "Invalid input" });
+  if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email) || !message.trim()) return res.status(400).json({ error: "Invalid input", code: "invalid" });
+  if (phone && !/^[+\d][\d\s().-]{5,28}$/.test(phone)) return res.status(400).json({ error: "Invalid input", code: "invalid" });
   if (name.length > 100 || email.length > 200 || service.length > 400 || timeline.length > 80 || budget.length > 80 || message.length > 5000)
-    return res.status(400).json({ error: "Input too long" });
+    return res.status(400).json({ error: "Input too long", code: "invalid" });
 
-  // A missing key is a setup problem: say so in the logs instead of sending "Bearer undefined".
-  if (!process.env.RESEND_API_KEY) {
-    console.error("RESEND_API_KEY is not set");
-    return res.status(500).json({ error: "Email is not configured" });
+  const key = env("RESEND_API_KEY");
+  if (!key) {
+    console.error("Contact form: RESEND_API_KEY is not set for this deployment. Add it in Vercel > Settings > Environment Variables, then redeploy.");
+    return res.status(500).json({ error: "Email is not configured", code: "not_configured" });
   }
 
   // Only the lines the visitor filled in.
@@ -46,13 +57,10 @@ export default async function handler(req, res) {
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.CONTACT_FROM || "ELORA Studio <onboarding@resend.dev>",
-        to: [process.env.CONTACT_TO || "contact.elorastudio@gmail.com"],
+        from: env("CONTACT_FROM") || "ELORA Studio <onboarding@resend.dev>",
+        to: [env("CONTACT_TO") || "contact.elorastudio@gmail.com"],
         reply_to: email,
         subject: `New ELORA Studio enquiry from ${oneLine(name).slice(0, 80)}`,
         html:
@@ -64,12 +72,12 @@ export default async function handler(req, res) {
     });
 
     if (!r.ok) {
-      console.error("Resend error:", r.status, await r.text());
-      return res.status(502).json({ error: "Send failed" });
+      console.error(`Contact form: Resend refused the message (HTTP ${r.status}). ${HINTS[r.status] ?? ""}`, await r.text());
+      return res.status(502).json({ error: "Send failed", code: `provider_${r.status}` });
     }
     return res.status(200).json({ ok: true });
   } catch (err) {
-    console.error("Contact handler failed:", err);
-    return res.status(502).json({ error: "Send failed" });
+    console.error("Contact form: could not reach Resend:", err);
+    return res.status(502).json({ error: "Send failed", code: "network" });
   }
 }
