@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elora-studioo.vercel.app/sitemap.xml

@@ -1,0 +1,99 @@
+/* ---- The bar at the top ---- */
+.appbar { position: fixed; inset: 0 0 auto 0; z-index: 50; padding-top: var(--safe-t); view-transition-name: appbar; }
+.appbar::before {
+  content: ""; position: absolute; inset: 0; border-bottom: 1px solid var(--line);
+  background: rgba(12, 11, 16, 0.92); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  opacity: 0; transition: opacity 0.25s;
+}
+.appbar.is-solid::before { opacity: 1; }
+.appbar__in { position: relative; display: flex; align-items: center; gap: 0.25rem; height: var(--bar); max-width: calc(var(--max) + var(--pad) * 2); margin-inline: auto; padding-inline: var(--pad); }
+.brand { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-family: var(--serif); font-size: 1.15rem; letter-spacing: 0.22em; color: var(--lamp); }
+.brand img { width: 2.1rem; height: auto; }
+.appbar__back { margin-left: -0.7rem; }
+.appbar__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--serif); font-size: 1.2rem; color: var(--hl); }
+.appbar.is-inner .brand { display: none; }
+.appbar__r { display: flex; align-items: center; gap: 0.1rem; margin-left: auto; margin-right: -0.6rem; }
+.appbar__nav, .appbar__cta { display: none; }
+
+/* ---- The bar at the bottom (phones) ---- */
+.tabs {
+  position: fixed; inset: auto 0 0 0; z-index: 50; display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end;
+  padding: 0.35rem 0.5rem calc(var(--safe-b) + 0.3rem); border-top: 1px solid var(--line);
+  background: rgba(14, 12, 19, 0.88); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  transition: transform 0.25s var(--ease); view-transition-name: tabbar;
+}
+.tabs--hide { transform: translateY(110%); }
+.tabs a, .tabs__go { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.2rem; min-height: 3.3rem; color: var(--mu); font-size: 0.72rem; font-weight: 650; }
+.tabs a svg { transition: transform 0.15s var(--ease); }
+.tabs a:active svg { transform: scale(0.88); }
+.tabs a[aria-current="page"] { color: var(--lamp); }
+.tabs a[aria-current="page"] svg { filter: drop-shadow(0 0 7px rgba(241, 208, 143, 0.5)); }
+.tabs__go { color: var(--lamp); }
+.tabs__arch {
+  display: grid; place-items: center; width: 3.4rem; height: 3.7rem; margin-top: -1.6rem; border-radius: 999px 999px 0.5rem 0.5rem;
+  background: linear-gradient(180deg, var(--lamp), var(--gold)); color: #1d1407;
+  box-shadow: 0 8px 24px rgba(217, 169, 90, 0.3), 0 0 0 4px var(--cave); transition: transform 0.15s var(--ease);
+}
+.tabs__go:active .tabs__arch { transform: scale(0.94); }
+
+/* ---- The "Start a project" sheet: a bottom sheet on phones, a centred panel on desktop ---- */
+.sheet {
+  position: fixed; inset: auto 0 var(--kb, 0px) 0; margin: 0; width: 100%; max-width: none;
+  max-height: calc(var(--vvh, 100dvh) - var(--safe-t) - 3rem); padding: 0; border: 0; border-radius: 28px 28px 0 0;
+  background: var(--basalt); color: var(--fg); overflow: hidden; box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s ease-in, opacity 0.2s;
+}
+.sheet:not([open]) { display: none; }
+.sheet[open] { display: flex; flex-direction: column; animation: sheet-in 0.34s var(--ease); }
+.sheet::backdrop { background: rgba(6, 5, 9, 0.64); animation: fade-in 0.25s both; }
+.sheet.out { transform: translateY(105%); }
+.sheet.out::backdrop { opacity: 0; transition: opacity 0.18s; animation: none; }
+.sheet__grab { display: grid; place-items: center; flex: none; height: 1.7rem; cursor: grab; touch-action: none; }
+.sheet__grab span { width: 2.6rem; height: 0.28rem; border-radius: 9px; background: var(--line-2); }
+.sheet__head { display: flex; align-items: center; justify-content: space-between; flex: none; padding: 0 0.75rem 0 var(--pad); }
+.sheet__head h2 { font-size: 1.4rem; }
+.sheet__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0.6rem var(--pad) calc(var(--safe-b) + 1rem); -webkit-overflow-scrolling: touch; }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-pop { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
+
+/* ---- A short message above the bottom bar ---- */
+.toasts { position: fixed; inset: auto 0 calc(var(--tab) + var(--safe-b) + 1.1rem) 0; z-index: 120; display: flex; justify-content: center; padding-inline: var(--pad); pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 1rem; max-width: 26rem; padding: 0.8rem 1.1rem; border-radius: 14px; background: var(--stone); color: var(--ink); font-size: 0.95rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); pointer-events: auto; animation: toast-in 0.3s var(--ease); }
+.toast button { padding: 0.4rem 0.2rem; color: var(--violet); font-weight: 800; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---- Moving between pages (View Transitions: slide forward, slide back, fade between tabs) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-nav="forward"]::view-transition-old(root) { animation: vt-out-l 0.3s var(--ease) both; }
+  html[data-nav="forward"]::view-transition-new(root) { animation: vt-in-r 0.34s var(--ease) both; }
+  html[data-nav="back"]::view-transition-old(root) { animation: vt-out-r 0.3s var(--ease) both; }
+  html[data-nav="back"]::view-transition-new(root) { animation: vt-in-l 0.34s var(--ease) both; }
+  html[data-nav="tab"]::view-transition-old(root) { animation: fade-out 0.14s ease-out both; }
+  html[data-nav="tab"]::view-transition-new(root) { animation: fade-in 0.24s ease-out both; }
+}
+@keyframes vt-in-r { from { transform: translateX(22%); opacity: 0; } }
+@keyframes vt-out-l { to { transform: translateX(-12%); opacity: 0; } }
+@keyframes vt-in-l { from { transform: translateX(-12%); opacity: 0; } }
+@keyframes vt-out-r { to { transform: translateX(22%); opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* ---- Tablets and desktops ---- */
+@media (min-width: 960px) {
+  .appbar::before { opacity: 1; }
+  .appbar__in { gap: 2rem; }
+  .appbar__r { margin-right: 0; gap: 0.5rem; }
+  .appbar__back, .appbar__title, .appbar__wa { display: none; }
+  .appbar.is-inner .brand { display: flex; }
+  .appbar__nav { display: flex; gap: 0.2rem; margin-left: 1rem; }
+  .appbar__nav a { padding: 0.55rem 0.95rem; border-radius: 99px; color: var(--mu); font-size: 0.95rem; font-weight: 650; transition: color 0.15s, background 0.15s; }
+  .appbar__nav a:hover { color: var(--hl); }
+  .appbar__nav a[aria-current="page"] { color: var(--lamp); background: rgba(217, 169, 90, 0.1); }
+  .appbar__cta { display: inline-flex; }
+  .tabs { display: none; }
+  .toasts { bottom: 1.5rem; }
+  .sheet { inset: 0; margin: auto; width: min(34rem, 92vw); max-height: min(46rem, 90dvh); border-radius: 24px; }
+  .sheet[open] { animation: sheet-pop 0.28s var(--ease); }
+  .sheet.out { transform: translateY(14px); opacity: 0; }
+  .sheet__grab { display: none; }
+  .sheet__head { padding-top: 1.1rem; }
+}

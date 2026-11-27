@@ -1,0 +1,49 @@
+/* ELORA design tokens. Change a colour or a size here and the whole app follows.
+   The palette comes from the ELORA mark: carved stone, a gold lamp, and the violet inside the doorway. */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: the cave and the niches cut into it */
+  --cave: #0c0b10;
+  --basalt: #131118;
+  --niche: #1a1622;
+  --niche-2: #231e2d;
+  --stone: #f6f3ed; /* the one light surface, used for the closing call to action */
+  --ink: #17121d;
+
+  /* Accents */
+  --gold: #d9a95a;
+  --lamp: #f1d08f;
+  --violet: #6b2fb3;
+  --violet-l: #b99bf0;
+
+  /* Text */
+  --hl: #ffffff;
+  --fg: #ebe6dc;
+  --mu: #b6b0a5;
+  --line: rgba(255, 255, 255, 0.11);
+  --line-2: rgba(255, 255, 255, 0.26);
+
+  /* Type */
+  --serif: "Marcellus", Georgia, "Times New Roman", serif;
+  --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Layout */
+  --pad: 1.25rem;
+  --max: 70rem;
+  --bar: 3.5rem; /* top bar */
+  --tab: 4.2rem; /* bottom bar */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --r: 18px;
+  --r-sm: 14px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 960px) {
+  :root {
+    --pad: 2rem;
+    --bar: 4.5rem;
+    --tab: 0px; /* no bottom bar on desktop */
+  }
+}
