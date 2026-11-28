@@ -53,7 +53,7 @@ export const WORKS = [
     client: "Shy-Fly",
     outcome:
       "Delivered as a live online store with product categories, shopping and Razorpay payments.",
-    liveUrl: "https://shyfly.vercel.app",
+    liveUrl: "https://shyflyfashion.com",
     repoUrl: "https://github.com/necrox-i/shyfly",
     image: "/projects/shyfly/shyfly-cover.webp",
     screenshots: [
