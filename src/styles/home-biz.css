@@ -1,0 +1,64 @@
+/* Homepage: the banner as a fixed, customised backdrop, with elegant type over it. Only the homepage uses these rules. */
+:root { --display: "Cormorant Garamond", Georgia, "Times New Roman", serif; }
+
+/* ---- The backdrop: portrait crop on phones, wide banner on desktop ---- */
+.tp__bg { --dim: 0; position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--cave); pointer-events: none; }
+html[data-ui="desktop"] .tp__bg { left: var(--rail); }
+.tp__bg picture { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 14svh; transform: scale(calc(1 + var(--dim) * 0.08)); }
+.tp__bg img { width: 112%; max-width: none; height: auto; animation: tp-zoom 2.4s var(--ease) both;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 78%, transparent 100%); }
+.tp__dim { position: absolute; inset: 0; background: var(--cave); opacity: calc(var(--dim) * 0.88); }
+.tp__vig { position: absolute; inset: 0; background: radial-gradient(60% 38% at 50% 100%, rgba(107, 47, 179, 0.22), transparent), radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(8, 7, 10, 0.78) 100%); }
+.tp__grain { position: absolute; inset: 0; opacity: 0.1; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/></svg>"); }
+@keyframes tp-zoom { from { opacity: 0; scale: 1.12; } }
+@keyframes tp-up { from { opacity: 0; translate: 0 14px; } }
+
+/* Everything of the page sits above the backdrop */
+.tp__cover, .tp__intro, .tp__sec, .tp__end, .page--home .foot { position: relative; z-index: 1; }
+
+/* ---- First screen: the banner alone, actions in the dark foreground ---- */
+.tp__cover { display: flex; align-items: flex-end; justify-content: center; min-height: 100svh; padding: 0 var(--pad) calc(var(--tab) + var(--safe-b) + 1.6rem); }
+.tp__act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.8rem; margin-top: 2.2rem; }
+.tp__act--c { justify-content: center; margin: 0; animation: tp-up 0.9s var(--ease) 0.9s both; }
+.tp__link { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 5px; overflow-wrap: anywhere; transition: color 0.15s, text-decoration-color 0.15s; }
+.tp__link:hover { color: var(--lamp); text-decoration-color: var(--lamp); }
+
+/* ---- Type ---- */
+.tp__intro { padding-top: 5rem; }
+.tp__kicker { margin-bottom: 1.6rem; color: var(--lamp); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+.tp__intro h1 { max-width: 12em; font-family: var(--display); font-weight: 500; font-size: clamp(2.9rem, 12vw, 4.4rem); line-height: 1; letter-spacing: -0.02em; }
+.tp__intro em, .tp__end em { color: var(--lamp); font-style: italic; font-weight: 500; }
+.tp__lead { max-width: 34rem; margin-top: 1.8rem; color: var(--fg); opacity: 0.8; font-size: 1.1rem; line-height: 1.7; }
+
+.tp__sec { margin-top: 6rem; }
+.tp__h { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line-2); }
+.tp__h h2 { color: var(--mu); font-family: var(--sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+.tp__h a { color: var(--lamp); font-size: 0.9rem; }
+.tp__row { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.25rem 0; padding: 1.4rem 0; border-bottom: 1px solid var(--line); }
+.tp__n { grid-column: 1; grid-row: 1 / span 2; color: var(--gold); font-family: var(--display); font-size: 1.15rem; font-style: italic; line-height: 1.7; }
+.tp__row h3 { grid-column: 2; font-family: var(--display); font-weight: 500; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.01em; transition: color 0.15s; }
+.tp__row p { grid-column: 2; color: var(--mu); font-size: 0.95rem; }
+.tp__row:active h3 { color: var(--lamp); }
+
+.tp__end { margin-top: 7rem; }
+.tp__end h2 { padding-top: 3rem; border-top: 1px solid var(--line-2); font-family: var(--display); font-weight: 500; font-size: clamp(2.5rem, 10vw, 3.8rem); line-height: 1; letter-spacing: -0.02em; }
+.tp__end p { max-width: 30rem; margin-top: 1.2rem; color: var(--mu); line-height: 1.7; }
+
+@media (prefers-reduced-motion: reduce) { .tp__bg picture { transform: none; } }
+
+@media (min-width: 960px) {
+  .tp__bg picture { padding: 0; }
+  .tp__bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; -webkit-mask-image: none; mask-image: none; }
+  .tp__cover { padding-bottom: 3.2rem; }
+  .tp__intro { padding-top: 8rem; }
+  .tp__intro h1 { font-size: clamp(3.8rem, 5.6vw, 5.8rem); }
+  .tp__lead { font-size: 1.2rem; }
+  .tp__sec { margin-top: 8rem; }
+  .tp__row { grid-template-columns: 4.5rem minmax(0, 1.3fr) minmax(0, 1fr); align-items: baseline; padding: 1.7rem 0; }
+  .tp__n { grid-row: auto; }
+  .tp__row h3 { grid-column: 2; font-size: 2.3rem; }
+  .tp__row p { grid-column: 3; }
+  .tp__row:hover h3 { color: var(--lamp); }
+  .tp__end { margin-top: 10rem; }
+  .tp__end h2 { font-size: clamp(3.4rem, 5vw, 5rem); }
+}

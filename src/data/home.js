@@ -2,8 +2,9 @@
 import { SITE } from "../config/site";
 
 export const HERO = {
-  title: "Branding, websites and digital systems for your business, from one studio.",
-  text: "Design, development, marketing, data and automation under one roof. You deal directly with the people doing the work.",
+  title: "Brand, web and digital services from",
+  accent: "one accountable studio.",
+  text: "Design, development, marketing, data and automation for businesses in India and abroad. Scope, timeline and price are agreed in writing before work begins.",
   // The picture beside (desktop) or under (phone) the headline: public/hero-arch.webp, a 4:5 crop of public/banner.webp.
   image: "/hero-arch.webp",
   imageAlt: "ELORA Studio, Design. Create. Build. The studio's carved doorway monogram in front of an ancient cave temple.",

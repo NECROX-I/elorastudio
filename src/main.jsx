@@ -12,6 +12,7 @@ import "./styles/pages.css";
 import "./styles/ui-base.css";
 import "./styles/ui-mobile.css";
 import "./styles/ui-desktop.css";
+import "./styles/home-biz.css";
 
 document.documentElement.classList.add("js");
 setRouteLoader(preloadRoute);
