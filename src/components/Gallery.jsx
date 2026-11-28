@@ -1,25 +1,45 @@
 import { useEffect, useRef, useState } from "react";
+import Icon from "./Icon";
 import Link from "./Link";
 
 // A project's pictures as a row you swipe through, one and a bit on screen at a time. Tap one to open it full screen
 // (/work/<slug>/<n>). frame="browser" draws a small browser bar above each picture (for websites).
+// With a mouse (desktop) there is no swiping, so two round arrows scroll the row; they hide when everything already fits.
 export default function Gallery({ work, frame = "plain" }) {
   const shots = work.screenshots ?? [];
   const track = useRef(null);
   const [at, setAt] = useState(0);
+  const [edge, setEdge] = useState({ start: true, end: true });
+
+  // Distance from one picture to the next, so one arrow press moves exactly one picture.
+  const stepOf = (el) => {
+    const a = el.children[0];
+    const b = el.children[1];
+    return a && b ? b.offsetLeft - a.offsetLeft : el.clientWidth;
+  };
 
   useEffect(() => {
     const el = track.current;
     if (!el) return;
     const on = () => {
-      const a = el.children[0];
-      const b = el.children[1];
-      const step = a && b ? b.offsetLeft - a.offsetLeft : el.clientWidth;
-      setAt(Math.min(shots.length - 1, Math.max(0, Math.round(el.scrollLeft / step))));
+      setAt(Math.min(shots.length - 1, Math.max(0, Math.round(el.scrollLeft / stepOf(el)))));
+      setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
     };
+    on();
     el.addEventListener("scroll", on, { passive: true });
-    return () => el.removeEventListener("scroll", on);
+    window.addEventListener("resize", on);
+    return () => {
+      el.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
   }, [shots.length]);
+
+  const nudge = (dir) => {
+    const el = track.current;
+    if (!el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: dir * stepOf(el), behavior: calm ? "auto" : "smooth" });
+  };
 
   if (!shots.length) {
     return work.image ? (
@@ -30,6 +50,8 @@ export default function Gallery({ work, frame = "plain" }) {
       </div>
     ) : null;
   }
+
+  const scrolls = !(edge.start && edge.end);
 
   return (
     <div className="gal">
@@ -48,6 +70,16 @@ export default function Gallery({ work, frame = "plain" }) {
         <p className="gal__n" aria-hidden="true">
           {at + 1} / {shots.length}
         </p>
+      )}
+      {scrolls && (
+        <div className="gal__ui">
+          <button type="button" className="gal__btn gal__btn--prev" aria-label="Previous pictures" disabled={edge.start} onClick={() => nudge(-1)}>
+            <Icon name="chevronLeft" size={22} />
+          </button>
+          <button type="button" className="gal__btn gal__btn--next" aria-label="Next pictures" disabled={edge.end} onClick={() => nudge(1)}>
+            <Icon name="chevronRight" size={22} />
+          </button>
+        </div>
       )}
     </div>
   );

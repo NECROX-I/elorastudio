@@ -1,22 +1,57 @@
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+//  MAIL SETTINGS. Edit these three lines. This file does not read environment variables.
+//
+//  RESEND_API_KEY  resend.com → API Keys → Create API Key (choose "Sending access"), then paste it here.
+//                  Anyone who can read this file can send mail as you, so keep the GitHub repo private.
+//  MAIL_TO         the inbox that receives enquiries. While MAIL_FROM is Resend's test sender, Resend only
+//                  delivers to the address you signed up to Resend with, so MAIL_TO must be that address.
+//  MAIL_FROM       leave it as it is until you verify your own domain at resend.com/domains. Then use an
+//                  address on that domain, for example "ELORA Studio <hello@yourdomain.com>".
+//
+//  After editing, commit and push. Vercel redeploys by itself; there is nothing to add in its dashboard.
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+const RESEND_API_KEY = "re_PASTE_YOUR_KEY_HERE";
+const MAIL_TO = "contact.elorastudio@gmail.com";
+const MAIL_FROM = "ELORA Studio <onboarding@resend.dev>";
+
 const esc = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // Always a string, never throws, even if someone posts numbers, arrays or nothing.
 const str = (v) => (typeof v === "string" ? v : "");
 const oneLine = (v) => v.replace(/[\r\n]+/g, " ").trim();
-// Values pasted into Vercel often carry a space or a newline, which breaks the key. Trim them.
-const env = (k) => (process.env[k] || "").trim();
 
-// Why Resend refuses a message. Printed in the Vercel logs (never sent to the visitor) so the cause is obvious.
-const HINTS = {
-  401: "The API key is wrong or was deleted. Create a new one in Resend and update RESEND_API_KEY.",
-  403: "Resend's test sender (onboarding@resend.dev) only delivers to the email you signed up to Resend with. Make CONTACT_TO that address, or verify your own domain and set CONTACT_FROM.",
-  422: "Resend rejected the From or To address. Check CONTACT_FROM and CONTACT_TO.",
-};
+// The key with any stray space or newline removed. It counts as ready once the placeholder has been replaced.
+const KEY = RESEND_API_KEY.trim();
+const keyReady = KEY.startsWith("re_") && !/PASTE|YOUR/i.test(KEY);
+
+// Resend answers a refusal with { name, message, statusCode }. Read it so the log says exactly what to change.
+// (Printed in the Vercel logs only; the visitor just sees that sending failed and is offered WhatsApp and email.)
+async function readRefusal(r) {
+  const raw = await r.text().catch(() => "");
+  try {
+    const j = JSON.parse(raw);
+    return { name: str(j.name), message: str(j.message) || raw.slice(0, 300) };
+  } catch {
+    return { name: "", message: raw.slice(0, 300) };
+  }
+}
+
+function hint(status, { name, message }) {
+  const m = message.toLowerCase();
+  if (name === "invalid_api_key" || m.includes("api key is invalid"))
+    return "The key in api/contact.js is wrong or was deleted. Create a new key in Resend, paste it into RESEND_API_KEY and push.";
+  if (name === "missing_api_key" || status === 401) return "Resend received no usable key. Check RESEND_API_KEY at the top of api/contact.js.";
+  if (m.includes("testing emails") || m.includes("verify a domain"))
+    return "Resend's test sender only delivers to the email you signed up to Resend with. Make MAIL_TO that address, or verify your own domain at resend.com/domains and set MAIL_FROM to an address on it.";
+  if (status === 422) return "Resend rejected the From or To address. Check MAIL_FROM and MAIL_TO.";
+  if (status === 429) return "Resend's sending limit was reached. Try again later, or check your Resend plan.";
+  return "";
+}
 
 export default async function handler(req, res) {
-  // Open /api/contact in a browser to check the setup. It says whether the key is present, nothing else.
-  if (req.method === "GET") return res.status(200).json({ mail: env("RESEND_API_KEY") ? "configured" : "missing RESEND_API_KEY" });
+  // Open /api/contact in a browser to check the setup. It says whether the key has been pasted, nothing else.
+  if (req.method === "GET") return res.status(200).json({ mail: keyReady ? "configured" : "paste your Resend key into api/contact.js" });
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
@@ -38,9 +73,8 @@ export default async function handler(req, res) {
   if (name.length > 100 || email.length > 200 || service.length > 400 || timeline.length > 80 || budget.length > 80 || message.length > 5000)
     return res.status(400).json({ error: "Input too long", code: "invalid" });
 
-  const key = env("RESEND_API_KEY");
-  if (!key) {
-    console.error("Contact form: RESEND_API_KEY is not set for this deployment. Add it in Vercel > Settings > Environment Variables, then redeploy.");
+  if (!keyReady) {
+    console.error("Contact form: no Resend key yet. Paste it into RESEND_API_KEY at the top of api/contact.js, then push.");
     return res.status(500).json({ error: "Email is not configured", code: "not_configured" });
   }
 
@@ -57,10 +91,11 @@ export default async function handler(req, res) {
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
-        from: env("CONTACT_FROM") || "ELORA Studio <onboarding@resend.dev>",
-        to: [env("CONTACT_TO") || "contact.elorastudio@gmail.com"],
+        from: MAIL_FROM,
+        to: [MAIL_TO],
         reply_to: email,
         subject: `New ELORA Studio enquiry from ${oneLine(name).slice(0, 80)}`,
         html:
@@ -72,7 +107,8 @@ export default async function handler(req, res) {
     });
 
     if (!r.ok) {
-      console.error(`Contact form: Resend refused the message (HTTP ${r.status}). ${HINTS[r.status] ?? ""}`, await r.text());
+      const refusal = await readRefusal(r);
+      console.error(`Contact form: Resend refused the message (HTTP ${r.status}${refusal.name ? `, ${refusal.name}` : ""}). ${hint(r.status, refusal)}`, refusal.message);
       return res.status(502).json({ error: "Send failed", code: `provider_${r.status}` });
     }
     return res.status(200).json({ ok: true });

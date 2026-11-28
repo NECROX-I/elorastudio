@@ -58,25 +58,32 @@ export default function About() {
 
   return (
     <>
-      <header className="phead phead--plain wrap">
-        <h1>About ELORA</h1>
-        <p className="lede">
-          ELORA is a creative and digital solutions studio. Our name and look draw from the Ajanta and Ellora heritage: patient, detailed craftsmanship that was made to last.
-        </p>
-        <p>
-          We bring creative thinking and technical skill together, so your visuals, documents and website feel like one considered brand rather than separate jobs.
-        </p>
-        <figure className="about__arch arch">
-          <img src="/hero-mural.webp" alt="A painted figure from an ancient cave mural, wearing layered jewellery." width="351" height="1024" loading="lazy" decoding="async" />
-        </figure>
-        <ul className="facts-row" aria-label="The studio at a glance">
-          {facts.map((f) => (
-            <li key={f.label}>
-              <b>{f.n}</b>
-              <span>{f.label}</span>
-            </li>
-          ))}
-        </ul>
+      <header className="phead phead--plain wrap about">
+        <div className="about__txt">
+          <h1>About ELORA</h1>
+          <p className="lede">
+            ELORA is a creative and digital solutions studio. Our name and look draw from the Ajanta and Ellora heritage: patient, detailed craftsmanship that was made to last.
+          </p>
+          <p>
+            We bring creative thinking and technical skill together, so your visuals, documents and website feel like one considered brand rather than separate jobs.
+          </p>
+          <ul className="facts-row" aria-label="The studio at a glance">
+            {facts.map((f) => (
+              <li key={f.label}>
+                <b>{f.n}</b>
+                <span>{f.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="about__pair">
+          <figure className="about__arch arch">
+            <img src="/hero-temple.webp" alt="A carved cave temple lit from an opening above, with a lone visitor standing on its steps." width="490" height="1024" style={{ objectPosition: "50% 58%" }} loading="lazy" decoding="async" />
+          </figure>
+          <figure className="about__arch arch">
+            <img src="/hero-mural.webp" alt="A painted figure from an ancient cave mural, wearing layered jewellery." width="351" height="1024" loading="lazy" decoding="async" />
+          </figure>
+        </div>
       </header>
 
       {FEATURES.team && PEOPLE.length > 0 && (

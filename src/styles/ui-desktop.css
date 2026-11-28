@@ -7,12 +7,11 @@ html[data-ui="desktop"] .toasts { left: var(--rail); }
 
 .dr { position: fixed; inset: 0 auto 0 0; z-index: 60; display: flex; flex-direction: column; width: var(--rail); padding: 2rem 1.5rem 1.5rem; border-right: 1px solid var(--line); background: var(--basalt); view-transition-name: dr; }
 .dr__brand { display: flex; align-items: center; gap: 0.8rem; }
-.dr__brand img { width: 2.6rem; height: auto; }
+.dr__brand img { width: 3rem; height: auto; }
 .dr__brand b { display: block; font-family: var(--serif); font-size: 1.3rem; letter-spacing: 0.2em; color: var(--lamp); }
 .dr__brand small { display: block; margin-top: 0.15rem; color: var(--mu); font-size: 0.8rem; }
 .dr__links { display: grid; gap: 0.25rem; margin-top: 3rem; }
-.dr__links a { display: flex; align-items: baseline; gap: 0.9rem; padding: 0.7rem 0.8rem; border-radius: 14px; color: var(--mu); font: 600 1.35rem/1.1 var(--serif); letter-spacing: -0.02em; transition: color 0.15s, background 0.15s, padding 0.2s var(--ease); }
-.dr__links a i { color: var(--gold); font: 600 0.72rem var(--sans); letter-spacing: 0.08em; }
+.dr__links a { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0.8rem; border-radius: 14px; color: var(--mu); font: 600 1.35rem/1.1 var(--serif); letter-spacing: -0.02em; transition: color 0.15s, background 0.15s, padding 0.2s var(--ease); }
 .dr__links a:hover { padding-left: 1.1rem; color: var(--hl); }
 .dr__links a[aria-current="page"] { background: var(--niche); color: var(--hl); }
 .dr__foot { display: grid; gap: 0.7rem; margin-top: auto; }
@@ -21,4 +20,16 @@ html[data-ui="desktop"] .toasts { left: var(--rail); }
 .dr__foot a:not(.btn):hover { color: var(--lamp); }
 .dr__status { display: flex; align-items: center; gap: 0.6rem; color: var(--mu); font-size: 0.85rem; }
 
+/* A small link back to the parent page (the phone has Back in its top bar; the desktop has no top bar). */
+.crumb { margin-bottom: -0.5rem; }
+.crumb a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; color: var(--mu); font-size: 0.95rem; font-weight: 650; transition: color 0.15s; }
+.crumb a:hover { color: var(--lamp); }
 
+/* Gallery arrows: only with a mouse. A phone swipes. They sit in the page margin beside the pictures. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-ui="desktop"] .gal__ui { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; max-width: var(--max); margin-inline: auto; padding-inline: calc((var(--pad) - 2.75rem) / 2); pointer-events: none; }
+  html[data-ui="desktop"] .gal__btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line-2); border-radius: 50%; background: rgba(12, 11, 16, 0.82); color: var(--hl); pointer-events: auto; transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s; }
+  html[data-ui="desktop"] .gal__btn:hover:not(:disabled) { border-color: var(--gold); background: var(--niche-2); color: var(--lamp); }
+  html[data-ui="desktop"] .gal__btn:disabled { opacity: 0.3; cursor: default; }
+  html[data-ui="desktop"] .gal__n { display: none; } /* "2 / 5" means little when two pictures are on screen; the arrows say enough */
+}

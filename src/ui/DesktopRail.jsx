@@ -4,22 +4,21 @@ import { NAV, SITE, waLink } from "../config/site";
 import { WORKS } from "../data/works";
 import { openEnquiry } from "../features/enquiry/store";
 
-// The desktop UI's navigation: a fixed side rail with numbered links, availability, and the Start button always in reach.
+// The desktop UI's navigation: a fixed side rail with the links, availability, and the Start button always in reach.
 export default function DesktopRail({ route }) {
   const links = NAV.filter((n) => !n.needsWork || WORKS.length > 0);
   return (
     <aside className="dr" aria-label="Site">
       <Link href="/" className="dr__brand" aria-label={`${SITE.name}, home`}>
-        <img src="/logo-mark-t.webp" alt="" width="42" height="41" />
+        <img src="/logo-mark-t.webp" alt="" width="48" height="47" />
         <span>
           <b>{SITE.shortName}</b>
           <small>{SITE.tagline}</small>
         </span>
       </Link>
       <nav className="dr__links" aria-label="Main">
-        {links.map((n, i) => (
+        {links.map((n) => (
           <Link key={n.id} href={n.to} tab aria-current={route.nav === n.id ? "page" : undefined}>
-            <i>{String(i + 1).padStart(2, "0")}</i>
             {n.label}
           </Link>
         ))}
@@ -35,8 +34,8 @@ export default function DesktopRail({ route }) {
         <a href={waLink(`Hi ${SITE.name}, I'd like to talk about a project.`)} target="_blank" rel="noopener noreferrer">
           <Icon name="whatsapp" size={18} /> WhatsApp
         </a>
-        <a href={`mailto:${SITE.email}`}>
-          <Icon name="mail" size={18} /> {SITE.email}
+        <a href={`mailto:${SITE.email}`} title={SITE.email}>
+          <Icon name="mail" size={18} /> Email us
         </a>
       </div>
     </aside>

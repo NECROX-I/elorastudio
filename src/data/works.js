@@ -55,10 +55,10 @@ export const WORKS = [
       "Delivered as a live online store with product categories, shopping and Razorpay payments.",
     liveUrl: "https://shyfly.vercel.app",
     repoUrl: "https://github.com/necrox-i/shyfly",
-    image: "/projects/shyfly/shyfly-cover.png",
+    image: "/projects/shyfly/shyfly-cover.webp",
     screenshots: [
-      "/projects/shyfly/shyfly-1.png",
-      "/projects/shyfly/shyfly-2.png",
+      "/projects/shyfly/shyfly-1.webp",
+      "/projects/shyfly/shyfly-2.webp",
     ],
   },
   {
@@ -84,8 +84,8 @@ export const WORKS = [
     title: "SwadBun",
     category: "Digital Marketing & Content",
     type: "Client Project",
-    shortDescription: "Four presentation pages for a bakery shop.",
-    overview: "A collection of four advertising designs created.",
+    shortDescription: "Presentation pages for a bakery shop.",
+    overview: "A collection of advertising and presentation designs created for a bakery shop.",
     // features: ["4 presentation pages"],
     image: "/projects/swadbun/cover.jpg",
     screenshots: [

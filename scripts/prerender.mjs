@@ -42,7 +42,7 @@ function render(r) {
   html = swap(html, metaTag("name", "twitter:description"), `<meta name="twitter:description" content="${esc(r.description)}">`, "twitter:description");
   html = swap(html, metaTag("name", "twitter:image"), `<meta name="twitter:image" content="${abs(OG_IMAGE)}">`, "twitter:image");
   html = swap(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${abs(r.path)}">`, "canonical");
-  html = html.replace(/<link rel="preload" as="image" href="\/hero-temple\.webp"[^>]*>\s*/, ""); // homepage-only image
+  html = html.replace(/<link rel="preload" as="image" href="\/hero-arch\.webp"[^>]*>\s*/, ""); // homepage-only image
 
   const ld = `<script type="application/ld+json">${JSON.stringify(breadcrumbLd(r.crumbs))}</script>`;
   const css = "<style>.seo-fallback{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>";

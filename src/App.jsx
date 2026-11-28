@@ -5,6 +5,8 @@ import { useLocation } from "./app/router";
 import AppBar from "./components/AppBar";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Footer from "./components/Footer";
+import Icon from "./components/Icon";
+import Link from "./components/Link";
 import Skeleton from "./components/Skeleton";
 import TabBar from "./components/TabBar";
 import { ToastProvider, useToast } from "./components/Toast";
@@ -48,6 +50,13 @@ function Shell() {
       </a>
       {bars && (ui === "desktop" ? <DesktopRail route={route} /> : <AppBar route={route} />)}
       <main id="main" ref={main} tabIndex={-1} key={path} className={`page page--${route.name}`}>
+        {ui === "desktop" && route.back && route.backLabel && (
+          <div className="wrap crumb">
+            <Link href={route.back}>
+              <Icon name="arrowLeft" size={16} /> {route.backLabel}
+            </Link>
+          </div>
+        )}
         <ErrorBoundary>
           <Suspense fallback={<Skeleton />}>
             <Page {...route.params} />

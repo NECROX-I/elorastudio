@@ -8,16 +8,14 @@ import WorkCard from "../components/WorkCard";
 import { SITE, waLink } from "../config/site";
 import { FAQ } from "../data/faq";
 import { HERO, POINTS, START } from "../data/home";
-import { PROCESS } from "../data/process";
 import { SERVICES } from "../data/services";
 import { SOLUTIONS } from "../data/solutions";
 import { WORKS } from "../data/works";
 import { openEnquiry } from "../features/enquiry/store";
 
-// A business visitor's questions, in order: what do you do, what can it do for me, can I see proof, how do you work,
-// what do I do next. Same content on phone and desktop; src/styles/ui-base.css lays it out for each.
+// A business visitor's questions, in order: what do you do (and the studio's look), what can it do for me, can I see proof,
+// how do I start, what else might I ask. Same content on phone and desktop; src/styles/ui-base.css lays it out for each.
 export default function Home() {
-  const process = PROCESS.filter((p) => !p.ongoing);
   const faq = FAQ.slice(0, 4).map((f) => ({ title: f.q, body: <p>{f.a}</p> }));
   return (
     <>
@@ -35,19 +33,18 @@ export default function Home() {
               </Link>
             )}
           </div>
-          <ul className="hm__pts">
-            {POINTS.map((p) => (
-              <li key={p}>
-                <Icon name="check" size={18} />
-                {p}
-              </li>
-            ))}
-          </ul>
         </div>
-        <section className="hm__start" aria-labelledby="hm-s">
-          <h2 id="hm-s">How to get started</h2>
-          <Steps steps={START} />
-        </section>
+        <figure className="hm__art arch">
+          <img src={HERO.image} alt={HERO.imageAlt} width="819" height="1024" fetchpriority="high" decoding="async" />
+        </figure>
+        <ul className="hm__pts">
+          {POINTS.map((p) => (
+            <li key={p}>
+              <Icon name="check" size={18} />
+              {p}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="sec wrap" aria-labelledby="hm-g">
@@ -87,8 +84,8 @@ export default function Home() {
 
       <div className="sec wrap hm__duo">
         <section aria-labelledby="hm-p">
-          <SectionTitle id="hm-p" title="How a project runs" text="Five steps. Support continues after delivery." to="/about#process" toLabel="Details" />
-          <Steps steps={process} />
+          <SectionTitle id="hm-p" title="How to get started" text="What happens after you press Start a project." to="/about#process" toLabel="Full process" />
+          <Steps steps={START} />
         </section>
         <section aria-labelledby="hm-f">
           <SectionTitle id="hm-f" title="Common questions" />

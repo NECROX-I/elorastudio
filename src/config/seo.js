@@ -9,7 +9,7 @@ import { WORKS } from "../data/works.js";
 
 // Change this one line if the site moves to another domain (also update index.html, public/robots.txt and public/sitemap.xml).
 export const SITE_URL = "https://elora-studioo.vercel.app";
-export const OG_IMAGE = "/banner.webp"; // link previews need a raster image, so the illustrations are not used here
+export const OG_IMAGE = "/og-banner.jpg"; // 1200 x 630 JPEG cut from banner.webp: WhatsApp and LinkedIn read JPEG more reliably than WebP
 const BRAND = "ELORA Studio";
 
 export const abs = (path) => SITE_URL + path;

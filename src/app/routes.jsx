@@ -13,6 +13,7 @@ import lazyPage from "./lazyPage";
 // What a route can say about itself:
 //   tab        which bottom-bar tab is lit          nav      which top-bar link is lit (desktop)
 //   back       the parent page. Setting it makes the bar show Back + `section` instead of the brand
+//   backLabel  the parent's name, for the small "back to ..." link the desktop shows above the page
 //   topic      the service or solution this page is about: the Start button opens the sheet with it ticked
 //   immersive  full screen, no bars (the image viewer)       footer   show the quiet footer
 const Services = lazyPage(() => import("../pages/Services"));
@@ -41,23 +42,23 @@ export function resolve(path) {
     case "services":
       if (c) return missing("/services", "Back to Services", "Service");
       return b
-        ? hit({ name: "service", Page: ServiceDetail, tab: "services", nav: "services", back: "/services", section: "Services", topic: getService(b)?.title, params: { slug: b } })
+        ? hit({ name: "service", Page: ServiceDetail, tab: "services", nav: "services", back: "/services", backLabel: "Services", section: "Services", topic: getService(b)?.title, params: { slug: b } })
         : hit({ name: "services", Page: Services, tab: "services", nav: "services" });
     case "solutions":
       if (c) return missing("/solutions", "Back to Solutions", "Solution");
       return b
-        ? hit({ name: "solution", Page: SolutionDetail, tab: "services", nav: "solutions", back: "/solutions", section: "Solutions", topic: getSolution(b)?.title, params: { slug: b } })
+        ? hit({ name: "solution", Page: SolutionDetail, tab: "services", nav: "solutions", back: "/solutions", backLabel: "Solutions", section: "Solutions", topic: getSolution(b)?.title, params: { slug: b } })
         : hit({ name: "solutions", Page: Solutions, tab: "services", nav: "solutions" });
     case "work":
       if (!b) return hit({ name: "work", Page: Work, tab: "work", nav: "work" });
       if (c) return hit({ name: "viewer", Page: Viewer, tab: "work", nav: "work", immersive: true, params: { slug: b, n: c } });
-      return hit({ name: "project", Page: Project, tab: "work", nav: "work", back: "/work", section: "Our Work", params: { slug: b } });
+      return hit({ name: "project", Page: Project, tab: "work", nav: "work", back: "/work", backLabel: "Our Work", section: "Our Work", params: { slug: b } });
     case "about":
       return c || b ? missing() : hit({ name: "about", Page: About, tab: "about", nav: "about", footer: true });
     case "contact":
       return c || b ? missing() : hit({ name: "contact", Page: Contact, footer: true });
     case "privacy":
-      return c || b ? missing() : hit({ name: "privacy", Page: Privacy, back: "/", section: "Privacy", footer: true });
+      return c || b ? missing() : hit({ name: "privacy", Page: Privacy, back: "/", backLabel: "Home", section: "Privacy", footer: true });
     default:
       return missing();
   }
