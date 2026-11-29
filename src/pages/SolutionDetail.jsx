@@ -1,7 +1,9 @@
+import Accordion from "../components/Accordion";
 import Checks from "../components/Checks";
 import Icon from "../components/Icon";
 import Link from "../components/Link";
 import Media from "../components/Media";
+import OfferRow from "../components/OfferRow";
 import SectionTitle from "../components/SectionTitle";
 import ServiceCard from "../components/ServiceCard";
 import Steps from "../components/Steps";
@@ -9,6 +11,7 @@ import { solutionMeta } from "../config/seo.js";
 import { getService } from "../data/services";
 import { getSolution } from "../data/solutions";
 import { openEnquiry } from "../features/enquiry/store";
+import useMedia from "../hooks/useMedia";
 import usePageMeta from "../hooks/usePageMeta";
 import NotFound from "./NotFound";
 
@@ -20,6 +23,7 @@ export default function SolutionDetail({ slug }) {
 
 function Body({ s }) {
   usePageMeta(solutionMeta(s));
+  const wide = useMedia("(min-width: 960px)"); // phones get the short version of each section
   const related = s.related.map(getSolution).filter(Boolean);
 
   return (
@@ -43,12 +47,16 @@ function Body({ s }) {
 
       <section className="wrap sec sec--tight" aria-labelledby="app-h">
         <SectionTitle id="app-h" title="Our approach" />
-        <p className="lede">{s.approach}</p>
-        <p className="note-box">Solutions are configurable. We scope only the components your project needs, so not every client receives every item listed on this page.</p>
+        {wide ? (
+          <p className="lede">{s.approach}</p>
+        ) : (
+          <Accordion items={[{ title: "Read how we approach it", body: <p>{s.approach}</p> }]} />
+        )}
+        <p className="note-box">Solutions are configurable. We scope only the parts you need, so not every item below applies to every client.</p>
       </section>
 
       <section className="wrap sec sec--tight" aria-labelledby="inc-h">
-        <SectionTitle id="inc-h" title="What's included" text="Components we can combine. Each one is delivered by a service." />
+        <SectionTitle id="inc-h" title="What's included" text="Mix and match. Each part links to its service." />
         <ul className="rows">
           {s.deliverables.map((d) => {
             const svc = getService(d.service);
@@ -77,7 +85,7 @@ function Body({ s }) {
       </section>
 
       <section className="wrap sec sec--tight" aria-labelledby="flow-h">
-        <SectionTitle id="flow-h" title="Project workflow" text="Five stages from first conversation to handover. Stages can be adjusted to your timeline." />
+        <SectionTitle id="flow-h" title="Project workflow" text="Five stages, adjusted to your timeline." />
         <Steps steps={s.workflow} />
       </section>
 
@@ -97,11 +105,19 @@ function Body({ s }) {
           <div className="wrap">
             <SectionTitle id="rel-h" title="Related solutions" />
           </div>
-          <ul className="rail" aria-label="Related solutions">
-            {related.map((r) => (
-              <ServiceCard key={r.slug} item={r} base="/solutions" />
-            ))}
-          </ul>
+          {wide ? (
+            <ul className="rail" aria-label="Related solutions">
+              {related.map((r) => (
+                <ServiceCard key={r.slug} item={r} base="/solutions" />
+              ))}
+            </ul>
+          ) : (
+            <ul className="wrap rows" aria-label="Related solutions">
+              {related.map((r) => (
+                <OfferRow key={r.slug} item={r} base="/solutions" />
+              ))}
+            </ul>
+          )}
         </section>
       )}
     </>

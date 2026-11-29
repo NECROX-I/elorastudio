@@ -21,7 +21,7 @@ const EMPTY = { picks: [], timeline: "", budget: "", name: "", email: "", phone:
 
 const RULES = {
   name: (v) => (v.trim() ? "" : "Enter your name."),
-  email: (v) => (/^\S+@\S+\.\S+$/.test(v.trim()) ? "" : "Enter an email address like name@example.com."),
+  email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Enter an email address like name@example.com."),
   message: (v) => (v.trim() ? "" : "Tell us a little about the project."),
 };
 
@@ -123,6 +123,11 @@ export default function EnquiryFlow({ topic = null, variant = "page", onClose })
 
   async function send(e) {
     e.preventDefault();
+    if (step < 2) {
+      // Enter pressed before the last step: carry on to the next step instead of "sending" a brief with no details yet.
+      setStep(step + 1);
+      return;
+    }
     const bad = Object.keys(RULES).filter((k) => check(k, data[k]));
     if (bad.length) {
       form.current?.elements[bad[0]]?.focus();
@@ -151,15 +156,22 @@ export default function EnquiryFlow({ topic = null, variant = "page", onClose })
         }),
       });
       if (!r.ok) {
-        console.error("Form error:", r.status, await r.json().catch(() => ({})));
-        throw new Error("send failed");
+        const info = await r.json().catch(() => ({}));
+        console.error("Form error:", r.status, info);
+        throw Object.assign(new Error("send failed"), { code: info.code });
       }
       write(EMPTY);
       setStatus({ type: "", msg: "" });
       setDone(true);
     } catch (err) {
       console.error(err);
-      setStatus({ type: "err", msg: "We couldn't send that just now. Your brief is kept: use WhatsApp or your email app below." });
+      setStatus({
+        type: "err",
+        msg:
+          err.code === "rate_limited"
+            ? "You've sent a few briefs already. Please wait a few minutes, or use WhatsApp or your email app below. Your brief is kept."
+            : "We couldn't send that just now. Your brief is kept: use WhatsApp or your email app below.",
+      });
     } finally {
       clearTimeout(t);
       setBusy(false);
@@ -218,7 +230,7 @@ export default function EnquiryFlow({ topic = null, variant = "page", onClose })
             What do you need?
           </h3>
           <p className="flow__hint" aria-live="polite">
-            {full ? `That's ${MAX_PICKS}. Untick one to pick another.` : `Pick up to ${MAX_PICKS}. You can hire one service or combine several.`}
+            {full ? `That's ${MAX_PICKS}. Untick one to pick another.` : `Pick up to ${MAX_PICKS}. One is fine.`}
           </p>
           <fieldset className="chips">
             <legend>Services</legend>

@@ -18,12 +18,12 @@ export default function Solutions() {
       <div className="wrap ohead">
         <div>
           <Switch current="solutions" />
-          <PageHead title={SOLUTIONS_OVERVIEW.h1} lead={SOLUTIONS_OVERVIEW.lead} />
+          <PageHead title={SOLUTIONS_OVERVIEW.h1} lead={SOLUTIONS_OVERVIEW.lead} leadShort={SOLUTIONS_OVERVIEW.short} />
         </div>
         {wide && <Media className="ohead__img" src={SOLUTIONS_OVERVIEW.image} alt={SOLUTIONS_OVERVIEW.imageAlt} icon="Layers" priority width={1200} height={800} />}
       </div>
       <section className="wrap sec sec--tight" aria-labelledby="five-h">
-        <SectionTitle id="five-h" title="Five solutions" text="Each one is configurable. We scope only the parts your project needs." />
+        <SectionTitle id="five-h" title="Five solutions" text="Open one to see what it includes." />
         <ul className="rows rows--pic">
           {SOLUTIONS.map((s) => (
             <OfferRow key={s.slug} item={s} base="/solutions" picture />

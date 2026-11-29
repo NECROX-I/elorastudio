@@ -62,9 +62,12 @@ export default function About() {
         <div className="about__txt">
           <h1>About ELORA</h1>
           <p className="lede">
-            ELORA is a creative and digital solutions studio. Our name and look draw from the Ajanta and Ellora heritage: patient, detailed craftsmanship that was made to last.
+            <span className="on-d">
+              ELORA is a creative and digital solutions studio. Our name and look draw from the Ajanta and Ellora heritage: patient, detailed craftsmanship that was made to last.
+            </span>
+            <span className="on-m">One studio for design, web, marketing, data and AI. Our name and look draw on the patient craftsmanship of Ajanta and Ellora.</span>
           </p>
-          <p>
+          <p className="on-d">
             We bring creative thinking and technical skill together, so your visuals, documents and website feel like one considered brand rather than separate jobs.
           </p>
           <ul className="facts-row" aria-label="The studio at a glance">
@@ -107,7 +110,7 @@ export default function About() {
               <Icon name={dataIcon(w.icon)} size={22} />
               <div>
                 <h3>{w.title}</h3>
-                <p>{w.text}</p>
+                <p className="on-d">{w.text}</p>
               </div>
             </li>
           ))}
@@ -122,7 +125,7 @@ export default function About() {
             <Icon name="lifebuoy" size={24} />
             <div>
               <h3>{ongoing.title}</h3>
-              <p>{ongoing.text}</p>
+              <p className="on-d">{ongoing.text}</p>
               <ul>
                 {ongoing.points.map((t) => (
                   <li key={t}>{t}</li>

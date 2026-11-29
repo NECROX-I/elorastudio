@@ -1,19 +1,20 @@
 import { useEffect, useRef } from "react";
+import Icon from "../components/Icon";
 import Link from "../components/Link";
-import { SITE } from "../config/site";
-import { HERO } from "../data/home";
+import { SITE, waLink } from "../config/site";
+import { HERO, POINTS, START } from "../data/home";
 import { SERVICES } from "../data/services";
 import { WORKS } from "../data/works";
 import { openEnquiry } from "../features/enquiry/store";
 
 // The homepage: the studio banner is a fixed backdrop. The first screen is the banner alone (its own logo and tagline),
 // with the two actions in the dark foreground. Scrolling dims it and the type slides over it.
-function Index({ id, title, to, toLabel, children }) {
+function Index({ id, title, to, toLabel, className = "", children }) {
   return (
-    <section className="wrap tp__sec" aria-labelledby={id}>
+    <section className={`wrap tp__sec ${className}`.trim()} aria-labelledby={id}>
       <header className="tp__h">
         <h2 id={id}>{title}</h2>
-        <Link href={to}>{toLabel}</Link>
+        {to && <Link href={to}>{toLabel}</Link>}
       </header>
       <ol>{children}</ol>
     </section>
@@ -28,6 +29,19 @@ function Item({ n, href, title, note }) {
         <h3>{title}</h3>
         <p>{note}</p>
       </Link>
+    </li>
+  );
+}
+
+// One step of "How it works": the same row as an Item, but not a link.
+function Step({ n, title, note }) {
+  return (
+    <li>
+      <div className="tp__row tp__row--static">
+        <span className="tp__n">{String(n).padStart(2, "0")}</span>
+        <h3>{title}</h3>
+        <p>{note}</p>
+      </div>
     </li>
   );
 }
@@ -88,12 +102,29 @@ export default function Home() {
         <h1 id="hm-h">
           {HERO.title} <em>{HERO.accent}</em>
         </h1>
-        <p className="tp__lead">{HERO.text}</p>
+        <p className="tp__lead">
+          <span className="on-d">{HERO.text}</span>
+          <span className="on-m">{HERO.short}</span>
+        </p>
+        <ul className="tp__pts on-m" aria-label="What to expect">
+          {POINTS.map((t) => (
+            <li key={t}>
+              <Icon name="check" size={18} />
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <Index id="hm-n" title="Services" to="/services" toLabel="All services">
         {SERVICES.map((s, i) => (
           <Item key={s.slug} n={i + 1} href={`/services/${s.slug}`} title={s.title} note={s.blurb} />
+        ))}
+      </Index>
+
+      <Index id="hm-s" title="How it works" className="on-m">
+        {START.map((s, i) => (
+          <Step key={s.title} n={i + 1} title={s.title} note={s.text} />
         ))}
       </Index>
 
@@ -109,11 +140,17 @@ export default function Home() {
         <h2 id="hm-c">
           Discuss your <em>project.</em>
         </h2>
-        <p>Send a short brief and we will respond with a written plan.{reply}</p>
+        <p>
+          <span className="on-d">Send a short brief and we will respond with a written plan.{reply}</span>
+          <span className="on-m">Send a short brief.{reply}</span>
+        </p>
         <div className="tp__act">
           <button type="button" className="btn" onClick={() => openEnquiry()}>
             Start a project
           </button>
+          <a className="btn btn--ghost on-m" href={waLink(`Hi ${SITE.name}, I'd like to talk about a project.`)} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={19} /> Chat on WhatsApp
+          </a>
           <a className="tp__link" href={`mailto:${SITE.email}`}>
             {SITE.email}
           </a>

@@ -40,7 +40,7 @@ export const TABS = [
   { id: "about", label: "Studio", to: "/about", icon: "arch" },
 ];
 
-// The same places as links in the top bar on tablets and desktops.
+// The same places as links in the side rail on tablets and desktops (960px and up).
 export const NAV = [
   { id: "home", label: "Home", to: "/" },
   { id: "services", label: "Services", to: "/services" },

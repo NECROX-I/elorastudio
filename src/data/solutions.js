@@ -210,6 +210,7 @@ export const SOLUTIONS_OVERVIEW = {
   h1: "Solutions built around the outcome you want.",
   lead:
     "Services describe what we provide individually. Solutions combine several of them around a business goal: launching, growing, going digital, selling online or building a brand.",
+  short: "Services combined around one goal: launch, grow, go digital, sell online or build a brand.",
   image: "/images/solutions/overview.svg",
   imageAlt: "Illustration of three overlapping circles combining into one shape, representing services combined into a solution.",
 };

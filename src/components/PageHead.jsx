@@ -1,8 +1,8 @@
 import Link from "./Link";
 
 const NOTES = {
-  services: "What we can do. Hire one specialist service for a single job or an ongoing need.",
-  solutions: "What you achieve. Several services combined around one business outcome.",
+  services: "What we do. Hire one service or several.",
+  solutions: "What you get. Services combined around one goal.",
 };
 
 // The top of the Services and Solutions pages: the two-way switch, the page title and its introduction.
@@ -22,12 +22,24 @@ export function Switch({ current }) {
   );
 }
 
-export default function PageHead({ title, lead, children }) {
+// leadShort (optional): a one-line version of the lead, shown instead of it on phones.
+export default function PageHead({ title, lead, leadShort, children }) {
   return (
     <header className="phead phead--plain">
       {children}
       <h1>{title}</h1>
-      {lead && <p className="lead">{lead}</p>}
+      {lead && (
+        <p className="lead">
+          {leadShort ? (
+            <>
+              <span className="on-d">{lead}</span>
+              <span className="on-m">{leadShort}</span>
+            </>
+          ) : (
+            lead
+          )}
+        </p>
+      )}
     </header>
   );
 }

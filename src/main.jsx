@@ -4,15 +4,7 @@ import App from "./App";
 import { registerServiceWorker } from "./app/pwa";
 import { setRouteLoader } from "./app/router";
 import { preloadRoute } from "./app/routes";
-import "./styles/tokens.css";
-import "./styles/base.css";
-import "./styles/shell.css";
-import "./styles/components.css";
-import "./styles/pages.css";
-import "./styles/ui-base.css";
-import "./styles/ui-mobile.css";
-import "./styles/ui-desktop.css";
-import "./styles/home-biz.css";
+import "./styles/elora.css";
 
 document.documentElement.classList.add("js");
 setRouteLoader(preloadRoute);

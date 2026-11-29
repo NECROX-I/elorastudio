@@ -10,6 +10,7 @@ import { PROCESS } from "../data/process";
 import { getService } from "../data/services";
 import { solutionsUsing } from "../data/solutions";
 import { openEnquiry } from "../features/enquiry/store";
+import useMedia from "../hooks/useMedia";
 import usePageMeta from "../hooks/usePageMeta";
 import NotFound from "./NotFound";
 
@@ -21,6 +22,7 @@ export default function ServiceDetail({ slug }) {
 
 function Body({ s }) {
   usePageMeta(serviceMeta(s));
+  const wide = useMedia("(min-width: 960px)"); // phones get the short version of each section
   const steps = PROCESS.filter((p) => !p.ongoing);
   const related = s.related.map(getService).filter(Boolean);
   const solutions = solutionsUsing(s.slug).slice(0, 3);
@@ -33,7 +35,7 @@ function Body({ s }) {
         <div className="phead__txt">
           <h1>{s.title}</h1>
           <p className="phead__sub">{s.headline}</p>
-          <p className="lead">{s.intro}</p>
+          <p className="lead on-d">{s.intro}</p>
           <button type="button" className="btn" onClick={() => openEnquiry(s.title)}>
             Discuss your project
           </button>
@@ -41,8 +43,16 @@ function Body({ s }) {
       </header>
 
       <section className="wrap sec sec--tight" aria-labelledby="cap-h">
-        <SectionTitle id="cap-h" title="What we provide" text="Choose what your project needs." />
-        <Accordion items={caps} initial={0} />
+        <SectionTitle id="cap-h" title="What we provide" text={wide ? "Choose what your project needs." : undefined} />
+        {wide ? (
+          <Accordion items={caps} initial={0} />
+        ) : (
+          <ul className="tags">
+            {s.capabilities.map((c) => (
+              <li key={c.title}>{c.title}</li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="wrap sec sec--tight" aria-labelledby="prob-h">
@@ -51,19 +61,33 @@ function Body({ s }) {
       </section>
 
       <section className="wrap sec sec--tight" aria-labelledby="how-h">
-        <SectionTitle id="how-h" title="How we deliver" text="Every project follows the same five steps, with support continuing after delivery." />
-        <Steps steps={steps} />
+        <SectionTitle
+          id="how-h"
+          title="How we deliver"
+          text={wide ? "Every project follows the same five steps, with support continuing after delivery." : "Same five steps every time."}
+          to="/about#process"
+          toLabel="Full process"
+        />
+        <Steps steps={steps} compact />
       </section>
 
       <section className="sec sec--tight" aria-labelledby="rel-h">
         <div className="wrap">
           <SectionTitle id="rel-h" title="Related services" />
         </div>
-        <ul className="rail" aria-label="Related services">
-          {related.map((r) => (
-            <ServiceCard key={r.slug} item={r} />
-          ))}
-        </ul>
+        {wide ? (
+          <ul className="rail" aria-label="Related services">
+            {related.map((r) => (
+              <ServiceCard key={r.slug} item={r} />
+            ))}
+          </ul>
+        ) : (
+          <ul className="wrap rows" aria-label="Related services">
+            {related.map((r) => (
+              <OfferRow key={r.slug} item={r} base="/services" />
+            ))}
+          </ul>
+        )}
         {solutions.length > 0 && (
           <div className="wrap sub">
             <h3 className="sub__h">Solutions that include {s.title}</h3>

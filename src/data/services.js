@@ -352,6 +352,7 @@ export const SERVICES = [
 export const SERVICES_OVERVIEW = {
   h1: "Creative, digital and technology services under one roof.",
   lead: "From brand identity and websites to marketing, data, AI automation and e-commerce, ELORA Studio covers six service divisions, so one team can take your project from first idea to launch and keep it running.",
+  short: "Six services, one team. Hire one, or combine several.",
   image: "/images/services/overview.svg",
   imageAlt:
     "Illustration of six arched tiles, each holding a symbol for one of the studio's service divisions.",

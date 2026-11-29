@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { goBack } from "../app/router";
 import { useInstall } from "../app/pwa";
-import { NAV, SITE, waLink } from "../config/site";
-import { WORKS } from "../data/works";
-import { openEnquiry } from "../features/enquiry/store";
+import { SITE, waLink } from "../config/site";
 import Icon from "./Icon";
 import Link from "./Link";
 import ShareButton from "./ShareButton";
@@ -11,7 +9,7 @@ import ShareButton from "./ShareButton";
 // The bar at the top.
 //  - Phones, main pages: brand on the left, WhatsApp on the right. It is clear over the hero and turns to frosted glass once you scroll.
 //  - Phones, inner pages (a service, a project...): Back button and the section name, Share on the right.
-//  - Tablets and desktops (960px+): brand, links, and a Start a project button.
+// From 960px the desktop side rail (src/ui/DesktopRail.jsx) is shown instead of this bar. See App.jsx.
 export default function AppBar({ route }) {
   const [solid, setSolid] = useState(false);
   const { canPrompt, install } = useInstall();
@@ -23,8 +21,6 @@ export default function AppBar({ route }) {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-
-  const links = NAV.filter((n) => !n.needsWork || WORKS.length > 0);
 
   return (
     <header className={`appbar${solid ? " is-solid" : ""}${inner ? " is-inner" : ""}`}>
@@ -41,14 +37,6 @@ export default function AppBar({ route }) {
           <span>{SITE.shortName}</span>
         </Link>
 
-        <nav className="appbar__nav" aria-label="Main">
-          {links.map((n) => (
-            <Link key={n.id} href={n.to} aria-current={route.nav === n.id ? "page" : undefined}>
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-
         <div className="appbar__r">
           {canPrompt && (
             <button type="button" className="icon-btn" aria-label="Install the app" onClick={install}>
@@ -62,9 +50,6 @@ export default function AppBar({ route }) {
               <Icon name="whatsapp" size={21} />
             </a>
           )}
-          <button type="button" className="btn btn--sm appbar__cta" onClick={() => openEnquiry(route.topic)}>
-            Start a project
-          </button>
         </div>
       </div>
     </header>

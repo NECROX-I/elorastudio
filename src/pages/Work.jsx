@@ -21,7 +21,7 @@ export default function Work() {
   return (
     <>
       <div className="wrap">
-        <PageHead title="Our Work" lead="Open a project to see every page, screen and detail." />
+        <PageHead title="Our Work" lead="Open a project to see every page, screen and detail." leadShort="Tap a project to see it all." />
         {present.length > 1 && (
           <div className="filter" role="group" aria-label="Filter projects by service">
             {["all", ...present].map((k) => (

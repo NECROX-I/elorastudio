@@ -69,9 +69,15 @@ if (fs.existsSync(swFile)) {
 
 const routes = allRoutes();
 for (const r of routes) {
-  const dir = path.join(dist, ...r.path.split("/").filter(Boolean));
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "index.html"), render(r));
+  const html = render(r);
+  // Project slugs have capitals ("Shy-Fly") and the app accepts any case (src/lib/slug.js), but Vercel serves files
+  // case-sensitively. So a lowercase copy is written too: /work/shy-fly then gets this page's title and preview as well
+  // instead of the homepage's. Its canonical link still names the real address, so search engines count it as one page.
+  for (const p of new Set([r.path, r.path.toLowerCase()])) {
+    const dir = path.join(dist, ...p.split("/").filter(Boolean));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "index.html"), html);
+  }
 }
 console.log(`prerender: wrote ${routes.length} pages`);
 

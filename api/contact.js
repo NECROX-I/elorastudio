@@ -21,6 +21,27 @@ const esc = (s = "") =>
 const str = (v) => (typeof v === "string" ? v : "");
 const oneLine = (v) => v.replace(/[\r\n]+/g, " ").trim();
 
+// A little protection against someone flooding the inbox: at most 5 briefs per 10 minutes from one IP address.
+// The counts live in this server instance's memory. Vercel may run several instances and restarts them from time to
+// time, so this slows a flood down; it does not stop a determined one. For a hard limit, turn on rate limiting in the
+// Vercel dashboard (project, Firewall). Real visitors never come near it.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_SENDS = 5;
+const recentSends = new Map(); // ip -> times of its recent briefs
+
+const clientIp = (req) => str(req.headers?.["x-forwarded-for"]).split(",")[0].trim() || str(req.headers?.["x-real-ip"]).trim();
+
+function overLimit(ip) {
+  if (!ip) return false; // no address to count against: let it through rather than block everyone together
+  const now = Date.now();
+  const recent = (recentSends.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  const blocked = recent.length >= MAX_SENDS;
+  if (!blocked) recent.push(now);
+  recentSends.set(ip, recent);
+  if (recentSends.size > 500) for (const [k, v] of recentSends) if (!v.some((t) => now - t < WINDOW_MS)) recentSends.delete(k); // keep memory small
+  return blocked;
+}
+
 // The key with any stray space or newline removed. It counts as ready once the placeholder has been replaced.
 const KEY = RESEND_API_KEY.trim();
 const keyReady = KEY.startsWith("re_") && !/PASTE|YOUR/i.test(KEY);
@@ -68,7 +89,7 @@ export default async function handler(req, res) {
   // Honeypot: pretend success so bots don't retry
   if (str(body._gotcha)) return res.status(200).json({ ok: true });
 
-  if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email) || !message.trim()) return res.status(400).json({ error: "Invalid input", code: "invalid" });
+  if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !message.trim()) return res.status(400).json({ error: "Invalid input", code: "invalid" });
   if (phone && !/^[+\d][\d\s().-]{5,28}$/.test(phone)) return res.status(400).json({ error: "Invalid input", code: "invalid" });
   if (name.length > 100 || email.length > 200 || service.length > 400 || timeline.length > 80 || budget.length > 80 || message.length > 5000)
     return res.status(400).json({ error: "Input too long", code: "invalid" });
@@ -76,6 +97,11 @@ export default async function handler(req, res) {
   if (!keyReady) {
     console.error("Contact form: no Resend key yet. Paste it into RESEND_API_KEY at the top of api/contact.js, then push.");
     return res.status(500).json({ error: "Email is not configured", code: "not_configured" });
+  }
+
+  if (overLimit(clientIp(req))) {
+    res.setHeader("Retry-After", String(WINDOW_MS / 1000));
+    return res.status(429).json({ error: "Too many requests", code: "rate_limited" });
   }
 
   // Only the lines the visitor filled in.

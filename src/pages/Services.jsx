@@ -18,12 +18,12 @@ export default function Services() {
       <div className="wrap ohead">
         <div>
           <Switch current="services" />
-          <PageHead title={SERVICES_OVERVIEW.h1} lead={SERVICES_OVERVIEW.lead} />
+          <PageHead title={SERVICES_OVERVIEW.h1} lead={SERVICES_OVERVIEW.lead} leadShort={SERVICES_OVERVIEW.short} />
         </div>
         {wide && <Media className="ohead__img" src={SERVICES_OVERVIEW.image} alt={SERVICES_OVERVIEW.imageAlt} icon="Palette" priority width={1200} height={800} />}
       </div>
       <section className="wrap sec sec--tight" aria-labelledby="six-h">
-        <SectionTitle id="six-h" title="Six services" text="Open one to see what it covers and solves." />
+        <SectionTitle id="six-h" title="Six services" text="Open one to see what it covers." />
         <ul className="rows rows--pic">
           {SERVICES.map((s) => (
             <OfferRow key={s.slug} item={s} base="/services" picture />

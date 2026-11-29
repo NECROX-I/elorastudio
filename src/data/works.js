@@ -89,11 +89,11 @@ export const WORKS = [
     // features: ["4 presentation pages"],
     image: "/projects/swadbun/cover.jpg",
     screenshots: [
-      "/projects/swadbun/1.jpg",
-      "/projects/swadbun/2.jpg",
-      "/projects/swadbun/3.jpg",
-      "/projects/swadbun/4.jpg",
-      "/projects/swadbun/5.jpg",
+      "/projects/swadbun/1.jpeg",
+      "/projects/swadbun/2.jpeg",
+      "/projects/swadbun/3.jpeg",
+      "/projects/swadbun/4.jpeg",
+      "/projects/swadbun/5.jpeg",
     ],
   },
 ];
