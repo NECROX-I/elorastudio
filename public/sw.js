@@ -49,7 +49,7 @@ self.addEventListener("install", (event) => {
         }
       }
 
-      await shell.addAll(["/offline.html", "/manifest.webmanifest", "/favicon.png", "/logo-mark-t.webp", "/hero-arch.webp"]);
+      await shell.addAll(["/offline.html", "/manifest.webmanifest", "/favicon.png", "/logo-mark-t.webp", "/elora-banner-768.webp", "/elora-banner-1152.webp"]);
 
       // Everything is saved: take over now instead of waiting for every open tab to close.
       await self.skipWaiting();

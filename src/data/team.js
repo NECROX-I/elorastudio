@@ -9,10 +9,10 @@
 //          blurred copy of the photo. Write fit: "fill" to crop the photo so it fills the card edge to edge instead.
 //   focus  optional, only with fit: "fill": which part of the photo stays in view, as "x% y%". Default "50% 22%" (centred, a little above
 //          the middle, good for faces). A face near the top: "50% 10%". A face at the left of a wide photo: "20% 25%".
-// A group with no people is simply left out. See MANAGING.md ("The team").
+// A group with no people is simply left out.
 
 export const FOUNDERS = [
-  // CHECK THIS ENTRY: the name was taken from the LinkedIn link in src/config/site.js. Correct it if it is wrong.
+  // CHECK THIS ENTRY: the name was taken from the LinkedIn link in the site config. Correct it if it is wrong.
   { name: "Rahul Naskar", role: "Co-Founder", photo: "/images/team/rahul_naskar.jpg", focus: "50% 10%" },
   { name: "PradipJyoti Maity", role: "Co-Founder" },
   //

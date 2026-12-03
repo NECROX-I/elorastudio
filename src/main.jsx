@@ -1,28 +1,18 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
-import { registerServiceWorker } from "./app/pwa";
-import { setRouteLoader } from "./app/router";
-import { preloadRoute } from "./app/routes";
-import "./styles/elora.css";
+import { BrowserRouter } from "react-router-dom";
+import App from "./App.jsx";
+import "./styles.css";
 
-document.documentElement.classList.add("js");
-setRouteLoader(preloadRoute);
-
-// Load the first page's code, then paint it in one go (no loading screen on a deep link), then drop the splash.
-const start = () => {
-  createRoot(document.getElementById("root")).render(
-    <StrictMode>
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <BrowserRouter>
       <App />
-    </StrictMode>,
-  );
-  requestAnimationFrame(() => {
-    const boot = document.getElementById("boot");
-    if (!boot) return;
-    boot.classList.add("gone");
-    setTimeout(() => boot.remove(), 400);
-  });
-};
-preloadRoute(window.location.pathname.replace(/\/+$/, "") || "/").then(start, start);
+    </BrowserRouter>
+  </StrictMode>
+);
 
-if (import.meta.env.PROD) registerServiceWorker();
+// Offline support (public/sw.js). Production only, so `npm run dev` is never cached.
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
